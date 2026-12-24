@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Policy coverage search</title>
+<style>
+:root{--bg:#f5f7f6;--card:#fff;--ink:#17211e;--mute:#5a6963;--line:#d7dfdb;--accent:#0b5d4b;--soft:#e4efeb;
+--good:#17683f;--bad:#a12c23;--warn:#855000}
+@media(prefers-color-scheme:dark){:root{--bg:#111715;--card:#1a2220;--ink:#e6edea;--mute:#9cada6;--line:#2f3b37;--accent:#7fd0b9;--soft:#213a33;
+--good:#83d4a4;--bad:#f39a91;--warn:#ecb869}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,"Segoe UI",sans-serif}
+.wrap{max-width:1080px;margin:auto;padding:28px 20px 60px;display:grid;grid-template-columns:260px minmax(0,1fr);gap:32px}
+h1{font-size:22px;margin:0 0 4px}h2{font-size:15px;margin:0 0 10px}
+.mute{color:var(--mute);font-size:14px}
+aside label.p{display:flex;gap:9px;padding:7px 0;cursor:pointer;align-items:flex-start}
+aside label.p span span{display:block}
+input[type=checkbox]{accent-color:var(--accent);width:17px;height:17px;margin-top:4px;flex:none}
+button,.btn{font:inherit;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:8px;padding:9px 14px;cursor:pointer}
+button:hover,.btn:hover{border-color:var(--accent)}
+:focus-visible,.btn:focus-within{outline:2px solid var(--accent);outline-offset:2px}
+form{display:flex;gap:10px;margin:18px 0 12px}
+form input{flex:1;min-width:0;font:inherit;padding:12px 14px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink)}
+form button{background:var(--accent);color:var(--bg);border-color:var(--accent);font-weight:600}
+button:disabled{opacity:.55;cursor:default}
+.eg{display:flex;flex-wrap:wrap;gap:8px}.eg button{font-size:14px;padding:6px 11px}
+.answer{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:20px 22px;margin:22px 0}
+.answer p{font-size:18px;margin:8px 0 0;white-space:pre-line}
+.status{font-weight:650}.s-covered{color:var(--good)}.s-not_covered{color:var(--bad)}
+.s-conditional,.s-varies,.s-unverified,.s-not_found{color:var(--warn)}
+.answer ul{margin:12px 0 0;padding-left:20px}
+.src{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:13px 16px;margin:10px 0}
+.src header{display:flex;justify-content:space-between;gap:12px;align-items:baseline}
+.src p{margin:6px 0 0;font-size:15px;overflow-wrap:anywhere}
+.src button{padding:3px 10px;font-size:14px;white-space:nowrap}
+mark{background:var(--soft);color:inherit;border-radius:3px;padding:1px 2px;box-shadow:0 0 0 1px var(--accent)}
+details{margin-top:18px}summary{cursor:pointer}
+#msg{color:var(--bad)}
+@media(max-width:760px){.wrap{grid-template-columns:minmax(0,1fr);gap:22px}aside{order:2}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<aside>
+  <h2>Search in</h2>
+  <div id="policies" class="mute">Loading policies…</div>
+  <p class="mute">Tick policies to limit the search. With none ticked, all are searched.</p>
+  <label class="btn" style="display:inline-block">Add a policy file<input id="file" type="file" accept=".pdf,.docx,.txt,.md" style="position:absolute;opacity:0;width:1px;height:1px"></label>
+  <p id="models" class="mute"></p>
+</aside>
+<main>
+  <h1>Policy coverage search</h1>
+  <div class="mute">Answers come only from the indexed policy documents, with the wording they rely on.</div>
+  <form id="f"><input id="q" aria-label="Question" placeholder="Ask about a benefit, limit or exclusion" maxlength="1000" required autocomplete="off"><button id="go">Ask</button></form>
+  <div class="eg" id="eg"></div>
+  <p id="msg" role="alert"></p>
+  <div id="out" aria-live="polite"></div>
+</main>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+const el=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e};
+const LABEL={covered:"Covered",not_covered:"Not covered",conditional:"Covered with conditions",varies:"Depends on the policy or plan",
+information:"Policy information",not_found:"Not found in these policies",unverified:"Could not verify an answer",passages_only:"Matching passages"};
+let key="";try{key=localStorage.getItem("apiKey")||""}catch{}
+async function api(path,opt={},raw){
+  const r=await fetch(path,{...opt,headers:{...(opt.headers||{}),...(key?{"X-API-Key":key}:{})}});
+  if(r.status===401){const k=prompt("Enter the access key for this server");if(k){key=k;try{localStorage.setItem("apiKey",k)}catch{};return api(path,opt,raw)}}
+  if(!r.ok){let d;try{d=(await r.json()).detail}catch{}throw Error(typeof d==="string"?d:"Request failed ("+r.status+")")}
+  return raw?r.blob():r.json();
+}
+async function loadPolicies(){
+  const d=await api("/api/policies"),box=$("policies");box.replaceChildren();box.className="";
+  if(!d.policies.length)box.append(el("p","mute","No policies yet. Add a file to start."));
+  for(const p of d.policies){
+    const l=el("label","p"),c=el("input");c.type="checkbox";c.value=p.id;
+    const t=el("span");t.append(el("span",0,p.policy),el("span","mute",[p.insurer,p.type].filter(Boolean).join(", ")||p.file));
+    for(const w of p.warnings)t.append(el("span","mute s-unverified",w));
+    l.append(c,t);box.append(l);
+  }
+  $("models").textContent="Answers: "+(d.llm==="none"?"off, passages only":d.llm)+". Search by meaning: "+(d.embeddings==="none"?"off, keywords only":d.embeddings)+".";
+}
+function highlight(node,text,quotes){
+  let hit=null;
+  for(const q of quotes){const re=q.trim().split(/[\W_]+/).filter(Boolean).map(w=>w.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")).join("[\\W_]+");
+    if(re){const m=text.match(new RegExp(re,"iu"));if(m&&(!hit||m[0].length>hit[0].length))hit=m}}
+  if(!hit){node.textContent=text;return}
+  node.append(text.slice(0,hit.index),el("mark",0,hit[0]),text.slice(hit.index+hit[0].length));
+}
+function source(s,quotes){
+  const c=el("article","src"),h=el("header"),t=el("div");
+  t.append(el("strong",0,s.policy),el("div","mute",s.section+(s.page?", page "+s.page:"")));
+  const b=el("button",0,"Open document");b.type="button";
+  b.onclick=async()=>{const w=window.open("");try{const u=URL.createObjectURL(await api("/api/files/"+s.doc_id,{},true));w.location=u+(s.page?"#page="+s.page:"")}catch(e){w.close();$("msg").textContent=e.message}};
+  h.append(t,b);const p=el("p");highlight(p,s.text,quotes);c.append(h,p);return c;
+}
+function render(r){
+  const out=$("out");out.replaceChildren();
+  const a=el("section","answer");a.append(el("div","status s-"+r.status,LABEL[r.status]||r.status),el("p",0,r.answer));
+  if(r.conditions.length){const u=el("ul");r.conditions.forEach(x=>u.append(el("li",0,x)));a.append(u)}
+  if(r.scope_detected)a.append(el("div","mute","Searched only "+r.scope.join(", ")+", because your question names it."));
+  out.append(a);
+  const cited=new Map();r.citations.forEach(c=>cited.set(c.source,[...(cited.get(c.source)||[]),c.quote]));
+  const used=r.sources.filter(s=>cited.has(s.n)),rest=r.sources.filter(s=>!cited.has(s.n));
+  if(used.length){out.append(el("h2",0,"Policy wording used"));used.forEach(s=>out.append(source(s,cited.get(s.n))))}
+  if(rest.length){const d=el("details");d.open=!used.length;d.append(el("summary",0,(used.length?"Other passages checked":"Passages")+" ("+rest.length+")"));rest.forEach(s=>d.append(source(s,[])));out.append(d)}
+}
+$("f").onsubmit=async e=>{
+  e.preventDefault();const b=$("go");b.disabled=true;b.textContent="Searching…";$("msg").textContent="";
+  const ids=[...document.querySelectorAll("#policies input:checked")].map(x=>+x.value);
+  try{render(await api("/api/ask",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({question:$("q").value,policy_ids:ids.length?ids:null})}))}
+  catch(err){$("msg").textContent=err.message}
+  b.disabled=false;b.textContent="Ask";
+};
+for(const q of ["Is maternity covered, and from when?","What is the co-pay for medicines?","Are dental implants covered?","My suitcase was stolen. How much is paid?"]){
+  const b=el("button",0,q);b.type="button";b.onclick=()=>{$("q").value=q;$("f").requestSubmit()};$("eg").append(b)}
+$("file").onchange=async e=>{
+  const f=e.target.files[0];if(!f)return;const d=new FormData();d.append("file",f);$("msg").textContent="Indexing "+f.name+"…";
+  try{await api("/api/upload",{method:"POST",body:d});await loadPolicies();$("msg").textContent=""}catch(err){$("msg").textContent=err.message}
+  e.target.value="";
+};
+loadPolicies().catch(e=>$("msg").textContent=e.message);
+</script>
+</body>
+</html>

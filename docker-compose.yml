@@ -1,0 +1,9 @@
+services:
+  policy-rag:
+    build: .
+    image: policy-rag
+    env_file: .env
+    # Reachable from this machine only. Set APP_API_KEY before changing this to "8000:8000".
+    ports: ["127.0.0.1:8000:8000"]
+    volumes: ["./data:/srv/data"]
+    restart: unless-stopped

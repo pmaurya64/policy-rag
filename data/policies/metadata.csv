@@ -1,0 +1,4 @@
+file,policy,insurer,type,effective,aliases
+oasis_health.pdf,Oasis Health,Sample Insurer A,health,2026-01-01,Oasis
+cedar_care.pdf,Cedar Care,Sample Insurer B,health,2026-03-01,Cedar
+voyager_travel.pdf,Voyager Travel,Sample Insurer C,travel,2026-02-01,Voyager

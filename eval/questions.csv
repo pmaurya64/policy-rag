@@ -1,0 +1,26 @@
+question,policy,must_find,expected_status,answer_contains
+How much does Oasis Gold pay for a normal delivery?,Oasis Health,Maternity - normal delivery,conditional|covered|information,"20,000"
+How long must I wait for maternity on the Basic plan of Oasis?,Oasis Health,waiting period of 10 months,information|conditional,10 months
+Are braces covered on Oasis Gold?,Oasis Health,"Implants, braces, aligners",not_covered,
+Can I get my stomach stapled to lose weight under Oasis?,Oasis Health,Bariatric surgery,not_covered,
+Does Oasis pay for IVF?,Oasis Health,"Infertility treatment, including IVF",not_covered,
+What do I pay for medicines on Oasis Silver?,Oasis Health,Prescribed medicines,information|conditional|covered,20%
+How many physio sessions does Oasis Silver give?,Oasis Health,Physiotherapy,covered|conditional|information,6
+Does Oasis Basic pay for new glasses?,Oasis Health,Optical: frames and lenses,not_covered,
+"I have diabetes, when will Oasis start paying for it?",Oasis Health,pre-existing and chronic conditions is covered after,conditional|information|covered,6 months
+Is my new baby insured automatically with Oasis?,Oasis Health,first 30 days from birth,conditional|covered,30 days
+How do I get my money back from Oasis if I went to a non-network hospital?,Oasis Health,outside the network,information|conditional|covered,90 days
+Will Oasis pay for hearing aids?,Oasis Health,Hearing aids,not_covered,
+What does Cedar pay for having a baby?,Cedar Care,for each pregnancy,conditional|covered|information,"12,000"
+Does Cedar Care pay for a dentist check-up?,Cedar Care,Dental and optical care are not part,not_covered|conditional,
+Can I see a psychologist with Cedar?,Cedar Care,licensed psychologist,covered|conditional,10 sessions
+Is chemotherapy covered by Cedar Care?,Cedar Care,Chemotherapy,covered|conditional,
+Am I covered by Cedar if I get sick on holiday in Thailand?,Cedar Care,emergency treatment on a trip,conditional|covered,"100,000"
+How quickly must I file a Cedar claim?,Cedar Care,within 60 days,information,60 days
+Does Voyager pay if an airline loses my suitcase?,Voyager Travel,damaged baggage,covered|conditional,"1,500"
+My laptop was in checked-in baggage and got stolen. Will Voyager pay?,Voyager Travel,Valuables means jewellery,not_covered,
+Can I cancel my Voyager trip because my visa was refused?,Voyager Travel,visa refusal,conditional|covered,
+Am I insured for skiing with Voyager?,Voyager Travel,skiing and snowboarding,conditional,extra premium
+Which policies cover pregnancy and how much?,,for each pregnancy,varies|conditional|covered|information,"12,000"
+Does Oasis cover vet bills for my dog?,Oasis Health,,not_found|not_covered,
+What is Cedar's monthly premium?,Cedar Care,,not_found,

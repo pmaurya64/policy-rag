@@ -1,0 +1,14 @@
+.env
+.venv/
+__pycache__/
+.pytest_cache/
+data/index.db*
+data/models/
+
+# Real policy files stay out of GitHub by default; only the fictional samples are tracked.
+# Delete these lines if your repository may hold your policy documents.
+data/policies/*
+!data/policies/metadata.csv
+!data/policies/oasis_health.pdf
+!data/policies/cedar_care.pdf
+!data/policies/voyager_travel.pdf

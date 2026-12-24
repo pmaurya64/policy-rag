@@ -1,0 +1,4 @@
+# Only for EMBED_PROVIDER=local, or LLM_PROVIDER=anthropic / openai
+fastembed>=0.5,<1
+anthropic>=0.40,<3
+openai>=1.50,<4
